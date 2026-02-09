@@ -11,6 +11,21 @@
     width: 100%;
 }
 
+.input {
+    display: block;
+    text-align: center;
+    
+}
+
+.inputTittle{
+    color: var(--corPrincipal);
+    margin-top: 40px;
+}
+
+.inputUser{
+    margin-top: 6px;
+}
+
 :root {
     --corPrincipal: #48dbfb;
     --corSecundaria: #111;

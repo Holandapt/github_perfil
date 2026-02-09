@@ -1,35 +1,59 @@
-import { useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import styles from './ReposList.module.css';
 
 const ReposList = ({nomeUsuario}) => {
     const [repos, setRepos] = useState([]);
+    const [estaCarregando, setEstaCarregando] = useState(true);
+    const [deuErro, setDeuErro] = useState(false);
     
     useEffect(() => {
+        setEstaCarregando(true);
+        setDeuErro(false);
         fetch(`https://api.github.com/users/${nomeUsuario}/repos`)
-        .then(res => res.json())
+        .then(res => {
+            if (!res.ok){
+                throw new Error ("Erro ao buscar repositorio")
+            }
+            return res.json()
+        })
         .then(resJson => {
-            setRepos(resJson)
-        } )
+            setTimeout(() => {
+                setEstaCarregando(false);
+                setRepos(resJson);
+            }, 3000)
+        })
+        .catch( erro => {  
+            setEstaCarregando(false);
+            setDeuErro(true)
+        })
     }, [nomeUsuario])
 
     return (
-        <div className="container">
-            <ul className={styles.list}>
-                {repos.map(({id, name, language, html_url}) => (
-                    <li className={styles.listItem} key={id}>
-                        <div className={styles.itemName}>
-                            <b>Nome:</b> 
-                            {name}
-                        </div>
-                        <div className={styles.itemLanguage}>
-                            <b>Linguagem:</b>
-                            {language}
-                        </div>
-                        <a className={styles.itemLink} target="_blank" href={html_url}>Visitar no GitHub</a>
-                    </li>
-                ))}
-            </ul>
-        </div>
+        <>
+            <div className="container">
+                {estaCarregando ? (
+                    <h1>Carregando...</h1>
+                ): deuErro? (
+                    <h2 className="erroTitle">Erro no usuario indicado</h2>
+                ): (
+                <ul className={styles.list}>
+                    {repos.map(({id, name, language, html_url}) => (
+                        <li className={styles.listItem} key={id}>
+                            <div className={styles.itemName}>
+                                <b>Nome:</b> 
+                                {name}
+                            </div>
+                            <div className={styles.itemLanguage}>
+                                <b>Linguagem:</b>
+                                {language}
+                            </div>
+                            <a className={styles.itemLink} target="_blank" href={html_url}>Visitar no GitHub</a>
+                        </li>
+                    ))}
+                </ul>
+                )}
+            </div>
+        </>
     )
 }
 
